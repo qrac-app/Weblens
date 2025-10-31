@@ -23,6 +23,11 @@ function Home() {
         Convex + Tanstack Start
       </h1>
       <div className="flex flex-col gap-8 max-w-lg mx-auto">
+        <div className="flex justify-center">
+          <Link to="/app" className="underline text-sm">
+            Go to App Dashboard
+          </Link>
+        </div>
         <div className="flex items-center justify-between">
           <p>Welcome {viewer ?? 'Anonymous'}!</p>
           {viewer ? (

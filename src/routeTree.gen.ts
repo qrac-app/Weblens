@@ -9,9 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AppRouteImport } from './routes/app'
 import { Route as AnotherPageRouteImport } from './routes/anotherPage'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WWorkspaceIdRouteImport } from './routes/w/$workspaceId'
+import { Route as PublishSlugRouteImport } from './routes/publish/$slug'
+import { Route as DDocIdRouteImport } from './routes/d/$docId'
 
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnotherPageRoute = AnotherPageRouteImport.update({
   id: '/anotherPage',
   path: '/anotherPage',
@@ -22,35 +31,92 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WWorkspaceIdRoute = WWorkspaceIdRouteImport.update({
+  id: '/w/$workspaceId',
+  path: '/w/$workspaceId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublishSlugRoute = PublishSlugRouteImport.update({
+  id: '/publish/$slug',
+  path: '/publish/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DDocIdRoute = DDocIdRouteImport.update({
+  id: '/d/$docId',
+  path: '/d/$docId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/anotherPage': typeof AnotherPageRoute
+  '/app': typeof AppRoute
+  '/d/$docId': typeof DDocIdRoute
+  '/publish/$slug': typeof PublishSlugRoute
+  '/w/$workspaceId': typeof WWorkspaceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/anotherPage': typeof AnotherPageRoute
+  '/app': typeof AppRoute
+  '/d/$docId': typeof DDocIdRoute
+  '/publish/$slug': typeof PublishSlugRoute
+  '/w/$workspaceId': typeof WWorkspaceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/anotherPage': typeof AnotherPageRoute
+  '/app': typeof AppRoute
+  '/d/$docId': typeof DDocIdRoute
+  '/publish/$slug': typeof PublishSlugRoute
+  '/w/$workspaceId': typeof WWorkspaceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/anotherPage'
+  fullPaths:
+    | '/'
+    | '/anotherPage'
+    | '/app'
+    | '/d/$docId'
+    | '/publish/$slug'
+    | '/w/$workspaceId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/anotherPage'
-  id: '__root__' | '/' | '/anotherPage'
+  to:
+    | '/'
+    | '/anotherPage'
+    | '/app'
+    | '/d/$docId'
+    | '/publish/$slug'
+    | '/w/$workspaceId'
+  id:
+    | '__root__'
+    | '/'
+    | '/anotherPage'
+    | '/app'
+    | '/d/$docId'
+    | '/publish/$slug'
+    | '/w/$workspaceId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnotherPageRoute: typeof AnotherPageRoute
+  AppRoute: typeof AppRoute
+  DDocIdRoute: typeof DDocIdRoute
+  PublishSlugRoute: typeof PublishSlugRoute
+  WWorkspaceIdRoute: typeof WWorkspaceIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/anotherPage': {
       id: '/anotherPage'
       path: '/anotherPage'
@@ -65,12 +131,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/w/$workspaceId': {
+      id: '/w/$workspaceId'
+      path: '/w/$workspaceId'
+      fullPath: '/w/$workspaceId'
+      preLoaderRoute: typeof WWorkspaceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/publish/$slug': {
+      id: '/publish/$slug'
+      path: '/publish/$slug'
+      fullPath: '/publish/$slug'
+      preLoaderRoute: typeof PublishSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/d/$docId': {
+      id: '/d/$docId'
+      path: '/d/$docId'
+      fullPath: '/d/$docId'
+      preLoaderRoute: typeof DDocIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnotherPageRoute: AnotherPageRoute,
+  AppRoute: AppRoute,
+  DDocIdRoute: DDocIdRoute,
+  PublishSlugRoute: PublishSlugRoute,
+  WWorkspaceIdRoute: WWorkspaceIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
@@ -80,6 +171,7 @@ import type { getRouter } from './router.tsx'
 import type { createStart } from '@tanstack/react-start'
 declare module '@tanstack/react-start' {
   interface Register {
+    ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
   }
 }
