@@ -6,7 +6,7 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import Firecrawl from "@mendable/firecrawl-js";
 
-async function ensureDocMember(ctx: any, docId: any, userId: any) {
+async function ensureDocMember(ctx: any, docId: any) {
   const doc = await ctx.runQuery(api.docs.getDoc, { docId });
   if (!doc) throw new Error("doc not found");
   return doc;
@@ -18,7 +18,7 @@ export const scrapeUrl = action({
   handler: async (ctx, { docId, url }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("not authenticated");
-    const doc = await ensureDocMember(ctx, docId, userId);
+    await ensureDocMember(ctx, docId);
 
     const apiKey = process.env.FIRECRAWL_API_KEY;
     if (!apiKey) throw new Error("FIRECRAWL_API_KEY not set in Convex env");
