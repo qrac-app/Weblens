@@ -27,10 +27,12 @@ function DocPage() {
   const [title, setTitle] = React.useState(doc?.title ?? '')
   const [url, setUrl] = React.useState('')
   const [busy, setBusy] = React.useState(false)
-  const [slug, setSlug] = React.useState('')
   const [isSaving, setIsSaving] = React.useState(false)
   const [showSources, setShowSources] = React.useState(false)
   const [showComments, setShowComments] = React.useState(false)
+  
+  // For publish dialog - using prompt() so no setter needed
+  const slug = ''
 
   React.useEffect(() => {
     setContent(doc?.content ?? '')
@@ -336,7 +338,7 @@ function DocPage() {
             )}
           </div>
           <div className="p-4 border-t border-gray-200">
-            <CommentInput onSubmit={async (text) => await addComment({ docId: docId as any, text })} />
+            <CommentInput onSubmit={async (text) => { await addComment({ docId: docId as any, text }) }} />
           </div>
         </aside>
       )}
