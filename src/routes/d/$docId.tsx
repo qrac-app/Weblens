@@ -13,13 +13,16 @@ function DocPage() {
   const { docId } = Route.useParams()
   const { data: doc } = useSuspenseQuery(convexQuery(api.docs.getDoc, { docId }))
   const { data: pages } = useSuspenseQuery(
-    convexQuery(api.ingest.listPages, { docId })
+    convexQuery(api.pages.listPages, { docId })
   )
   const { data: presence } = useSuspenseQuery(
     convexQuery(api.presence.list, { docId })
   )
   const { data: comments } = useSuspenseQuery(
     convexQuery(api.comments.list, { docId })
+  )
+  const { data: jobs } = useSuspenseQuery(
+    convexQuery(api.jobs.listJobs, { docId })
   )
 
   const updateDoc = useMutation(api.docs.updateDocContent)

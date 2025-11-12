@@ -10,10 +10,13 @@
 
 import type * as auth from "../auth.js";
 import type * as comments from "../comments.js";
+import type * as crawlJobs from "../crawlJobs.js";
 import type * as docs from "../docs.js";
 import type * as http from "../http.js";
 import type * as ingest from "../ingest.js";
+import type * as jobs from "../jobs.js";
 import type * as myFunctions from "../myFunctions.js";
+import type * as pages from "../pages.js";
 import type * as presence from "../presence.js";
 import type * as workspaces from "../workspaces.js";
 
@@ -34,10 +37,13 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   comments: typeof comments;
+  crawlJobs: typeof crawlJobs;
   docs: typeof docs;
   http: typeof http;
   ingest: typeof ingest;
+  jobs: typeof jobs;
   myFunctions: typeof myFunctions;
+  pages: typeof pages;
   presence: typeof presence;
   workspaces: typeof workspaces;
 }>;
