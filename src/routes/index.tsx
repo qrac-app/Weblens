@@ -46,7 +46,7 @@ function Home() {
               </>
             ) : (
               <button
-                onClick={() => void signIn('google')}
+                onClick={() => void signIn('google', { redirectTo: '/app' })}
                 className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -77,7 +77,7 @@ function Home() {
           </p>
           {!viewer && (
             <button
-              onClick={() => void signIn('google')}
+              onClick={() => void signIn('google', { redirectTo: '/app' })}
               className="inline-flex items-center gap-2 px-8 py-4 text-lg font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-lg hover:shadow-xl transition-all"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">

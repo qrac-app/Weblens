@@ -51,14 +51,15 @@ export const workspaceById = query({
     if (!userId) return null;
     const ws = await ctx.db.get(workspaceId);
     if (!ws) return null;
-    if (ws.ownerId === userId) return ws;
+    const isOwner = ws.ownerId === userId;
+    if (isOwner) return { ...ws, isOwner: true };
     const member = await ctx.db
       .query("members")
       .withIndex("by_workspace", (q) => q.eq("workspaceId", workspaceId))
       .filter((q) => q.eq(q.field("userId"), userId))
       .first();
     if (!member) return null;
-    return ws;
+    return { ...ws, isOwner: false };
   },
 });
 
@@ -77,10 +78,27 @@ export const listMembers = query({
         .first();
       if (!member) return [];
     }
-    return await ctx.db
+
+    const members = await ctx.db
       .query("members")
       .withIndex("by_workspace", (q) => q.eq("workspaceId", workspaceId))
       .collect();
+
+    const users = await Promise.all(members.map((m) => ctx.db.get(m.userId)));
+
+    return members.map((m: any, idx: number) => {
+      const u: any = users[idx];
+      const email =
+        (u && (u.email ?? u.name ?? u.username ?? null)) ?? null;
+      return {
+        _id: m._id,
+        workspaceId: m.workspaceId,
+        userId: m.userId,
+        role: m.role,
+        isOwner: ws ? ws.ownerId === m.userId : false,
+        email,
+      };
+    });
   },
 });
 
@@ -97,5 +115,61 @@ export const addMember = mutation({
     if (!ws) throw new Error("workspace not found");
     if (ws.ownerId !== caller) throw new Error("forbidden");
     await ctx.db.insert("members", { workspaceId, userId, role });
+  },
+});
+
+export const inviteMemberByEmail = mutation({
+  args: {
+    workspaceId: v.id("workspaces"),
+    email: v.string(),
+    role: v.optional(v.string()),
+  },
+  handler: async (ctx, { workspaceId, email, role }) => {
+    const caller = await getAuthUserId(ctx);
+    if (!caller) throw new Error("not authenticated");
+    const ws = await ctx.db.get(workspaceId);
+    if (!ws) throw new Error("workspace not found");
+    if (ws.ownerId !== caller) throw new Error("forbidden");
+
+    const normalized = email.trim().toLowerCase();
+    const allUsers: any[] = await ctx.db.query("users").collect();
+    const user = allUsers.find((u) => {
+      const userEmail = (u.email ?? "") as string;
+      return userEmail.toLowerCase() === normalized;
+    });
+
+    if (!user) {
+      return {
+        ok: false,
+        reason: "not_found" as const,
+        message: "No user with that email. Ask them to sign in at least once, then try again.",
+      };
+    }
+
+    const existing = await ctx.db
+      .query("members")
+      .withIndex("by_workspace", (q) => q.eq("workspaceId", workspaceId))
+      .filter((q) => q.eq(q.field("userId"), user._id))
+      .first();
+
+    if (existing) {
+      return {
+        ok: true,
+        reason: "already_member" as const,
+        message: "That user is already a member of this workspace.",
+      };
+    }
+
+    await ctx.db.insert("members", {
+      workspaceId,
+      userId: user._id,
+      role: role ?? "editor",
+    });
+
+    return {
+      ok: true,
+      reason: "added" as const,
+      message: "Member added to this workspace.",
+    };
   },
 });

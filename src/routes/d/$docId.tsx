@@ -30,9 +30,8 @@ function DocPage() {
   const [isSaving, setIsSaving] = React.useState(false)
   const [showSources, setShowSources] = React.useState(false)
   const [showComments, setShowComments] = React.useState(false)
-  
-  // For publish dialog - using prompt() so no setter needed
-  const slug = ''
+  const [showPublishModal, setShowPublishModal] = React.useState(false)
+  const [publishSlug, setPublishSlug] = React.useState('')
 
   React.useEffect(() => {
     setContent(doc?.content ?? '')
@@ -57,9 +56,9 @@ function DocPage() {
   }, [content, title])
 
   const onPublish = async () => {
-    const s = (slug || prompt('Publish slug (public URL)') || '').trim()
-    if (!s) return
-    await publish({ docId: docId as any, slug: s })
+    if (!publishSlug.trim()) return
+    await publish({ docId: docId as any, slug: publishSlug.trim() })
+    setShowPublishModal(false)
   }
 
   const onScrape = async () => {
@@ -128,7 +127,17 @@ function DocPage() {
             </Link>
           ) : (
             <button
-              onClick={() => void onPublish()}
+              onClick={() => {
+                const base = (doc.title || '').trim() || 'untitled'
+                const slug = base
+                  .toLowerCase()
+                  .replace(/[^a-z0-9\s-]/g, '')
+                  .trim()
+                  .replace(/\s+/g, '-')
+                  .slice(0, 64)
+                setPublishSlug(slug || '')
+                setShowPublishModal(true)
+              }}
               className="flex items-center justify-center gap-2 w-full px-3 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -194,13 +203,13 @@ function DocPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Untitled"
-              className="w-full text-5xl font-bold border-none outline-none bg-transparent mb-4 placeholder-gray-300"
+              className="w-full text-5xl font-bold border-none outline-none bg-transparent mb-4 text-gray-900 placeholder-gray-300"
             />
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Start writing..."
-              className="w-full min-h-[600px] text-lg border-none outline-none bg-transparent resize-none placeholder-gray-300 leading-relaxed"
+              className="w-full min-h-[600px] text-lg border-none outline-none bg-transparent resize-none leading-relaxed text-gray-900 placeholder-gray-300"
             />
           </div>
         </div>
@@ -341,6 +350,47 @@ function DocPage() {
             <CommentInput onSubmit={async (text) => { await addComment({ docId: docId as any, text }) }} />
           </div>
         </aside>
+      )}
+
+      {showPublishModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">Publish document</h2>
+            <p className="text-sm text-gray-600 mb-4">
+              Choose a public URL slug for this document. You can share this link with anyone.
+            </p>
+            <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+              <span className="truncate">/publish/</span>
+              <input
+                autoFocus
+                value={publishSlug}
+                onChange={(e) => setPublishSlug(e.target.value)}
+                placeholder="my-report"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPublishModal(false)
+                  setPublishSlug('')
+                }}
+                className="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-md"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={!publishSlug.trim()}
+                onClick={() => void onPublish()}
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Publish
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

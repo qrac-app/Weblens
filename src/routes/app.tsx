@@ -13,13 +13,16 @@ function AppPage() {
   const { data: workspaces } = useSuspenseQuery(convexQuery(api.workspaces.myWorkspaces, {}))
   const createWorkspace = useMutation(api.workspaces.createWorkspace)
   const [creating, setCreating] = React.useState(false)
+  const [showCreateModal, setShowCreateModal] = React.useState(false)
+  const [workspaceName, setWorkspaceName] = React.useState('')
 
   const onCreate = async () => {
-    const name = prompt('Workspace name:')
-    if (!name?.trim()) return
+    if (!workspaceName.trim()) return
     setCreating(true)
     try {
-      await createWorkspace({ name: name.trim() })
+      await createWorkspace({ name: workspaceName.trim() })
+      setWorkspaceName('')
+      setShowCreateModal(false)
     } finally {
       setCreating(false)
     }
@@ -50,7 +53,10 @@ function AppPage() {
             <p className="text-gray-600">Organize your research and documentation</p>
           </div>
           <button
-            onClick={() => void onCreate()}
+            onClick={() => {
+              setWorkspaceName('')
+              setShowCreateModal(true)
+            }}
             disabled={creating}
             className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50"
           >
@@ -69,7 +75,10 @@ function AppPage() {
             <h3 className="text-lg font-semibold text-gray-900 mb-2">No workspaces yet</h3>
             <p className="text-gray-600 mb-6">Create your first workspace to get started</p>
             <button
-              onClick={() => void onCreate()}
+              onClick={() => {
+                setWorkspaceName('')
+                setShowCreateModal(true)
+              }}
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -106,6 +115,44 @@ function AppPage() {
           </div>
         )}
       </main>
+
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-2">New Workspace</h2>
+            <p className="text-sm text-gray-600 mb-4">Give your workspace a descriptive name so your team can recognize it.</p>
+            <input
+              autoFocus
+              value={workspaceName}
+              onChange={(e) => setWorkspaceName(e.target.value)}
+              placeholder="e.g. Climate Research, Client A, Draft Reports"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder-gray-400"
+            />
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!creating) {
+                    setShowCreateModal(false)
+                    setWorkspaceName('')
+                  }
+                }}
+                className="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-md"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={creating || !workspaceName.trim()}
+                onClick={() => void onCreate()}
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {creating ? 'Creating…' : 'Create workspace'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
