@@ -1,5 +1,7 @@
 import * as Sentry from '@sentry/react'
 
+let sentryInitialized = false
+
 export function initSentry() {
   if (typeof window === 'undefined') return
 
@@ -8,8 +10,7 @@ export function initSentry() {
     return
   }
 
-  // Avoid re-initializing if already set up
-  if (Sentry.getCurrentHub().getClient()) {
+  if (sentryInitialized) {
     return
   }
 
@@ -19,4 +20,6 @@ export function initSentry() {
     tracesSampleRate: (import.meta as any).env.PROD ? 0.1 : 1.0,
     environment: (import.meta as any).env.MODE,
   })
+
+  sentryInitialized = true
 }
