@@ -3,7 +3,9 @@ import { QueryClient } from '@tanstack/react-query'
 import { routerWithQueryClient } from '@tanstack/react-router-with-query'
 import { ConvexQueryClient } from '@convex-dev/react-query'
 import { ConvexAuthProvider } from '@convex-dev/auth/react'
+import * as Sentry from '@sentry/react'
 import { routeTree } from './routeTree.gen'
+import { initSentry } from './sentry'
 
 export function getRouter() {
   const CONVEX_URL = (import.meta as any).env.VITE_CONVEX_URL!
@@ -23,20 +25,34 @@ export function getRouter() {
   })
   convexQueryClient.connect(queryClient)
 
+  initSentry()
+
   const router = routerWithQueryClient(
     createRouter({
       routeTree,
       defaultPreload: 'intent',
       context: { queryClient },
       scrollRestoration: true,
-      defaultPreloadStaleTime: 0, // Let React Query handle all caching
+      defaultPreloadStaleTime: 0,
       defaultErrorComponent: (err) => <p>{err.error.stack}</p>,
       defaultNotFoundComponent: () => <p>not found</p>,
-      Wrap: ({ children }) => (
-        <ConvexAuthProvider client={convexQueryClient.convexClient}>
-          {children}
-        </ConvexAuthProvider>
-      ),
+      Wrap: ({ children }) => {
+        const content = (
+          <ConvexAuthProvider client={convexQueryClient.convexClient}>
+            {children}
+          </ConvexAuthProvider>
+        )
+
+        if ((import.meta as any).env.VITE_SENTRY_DSN) {
+          return (
+            <Sentry.ErrorBoundary fallback={<div>Something went wrong. Please refresh.</div>}>
+              {content}
+            </Sentry.ErrorBoundary>
+          )
+        }
+
+        return content
+      },
     }),
     queryClient,
   )

@@ -183,7 +183,7 @@ function Home() {
           <div className="flex flex-wrap items-center justify-center gap-8">
             <div className="text-center">
               <div className="text-2xl font-bold text-gray-900">TanStack Start</div>
-              <div className="text-sm text-gray-600">Full-stack React</div>
+              <div className="text-sm text-gray-600">Full-stack React & routing</div>
             </div>
             <div className="text-gray-300">•</div>
             <div className="text-center">
@@ -199,6 +199,21 @@ function Home() {
             <div className="text-center">
               <div className="text-2xl font-bold text-gray-900">Autumn</div>
               <div className="text-sm text-gray-600">Billing & Credits</div>
+            </div>
+            <div className="text-gray-300">•</div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-gray-900">Cloudflare</div>
+              <div className="text-sm text-gray-600">Edge caching & Workers</div>
+            </div>
+            <div className="text-gray-300">•</div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-gray-900">Netlify</div>
+              <div className="text-sm text-gray-600">Hosting & Deploys</div>
+            </div>
+            <div className="text-gray-300">•</div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-gray-900">Sentry</div>
+              <div className="text-sm text-gray-600">Error Monitoring</div>
             </div>
           </div>
         </div>
