@@ -3,10 +3,18 @@ import { useAuthActions } from '@convex-dev/auth/react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { convexQuery } from '@convex-dev/react-query'
 import { api } from '../../convex/_generated/api'
+import * as React from 'react'
 
 export const Route = createFileRoute('/')({
   component: Home,
 })
+
+const HERO_PHRASES = [
+  'research teams',
+  'investigative journalists',
+  'fact-checkers',
+  'policy analysts',
+]
 
 function Home() {
   const { signIn, signOut } = useAuthActions()
@@ -14,8 +22,39 @@ function Home() {
     data: { viewer },
   } = useSuspenseQuery(convexQuery(api.myFunctions.listNumbers, { count: 10 }))
 
+  const [typingIndex, setTypingIndex] = React.useState(0)
+  const [typingText, setTypingText] = React.useState('')
+  const [isDeleting, setIsDeleting] = React.useState(false)
+
+  React.useEffect(() => {
+    const phrase = HERO_PHRASES[typingIndex]
+    const baseDelay = isDeleting ? 50 : 90
+    const idleDelay = 900
+
+    const timeout = setTimeout(() => {
+      setTypingText((current) => {
+        if (!isDeleting) {
+          const next = phrase.slice(0, current.length + 1)
+          if (next === phrase) {
+            setIsDeleting(true)
+          }
+          return next
+        } else {
+          const next = phrase.slice(0, current.length - 1)
+          if (next.length === 0) {
+            setIsDeleting(false)
+            setTypingIndex((prev) => (prev + 1) % HERO_PHRASES.length)
+          }
+          return next
+        }
+      })
+    }, typingText === phrase && !isDeleting ? idleDelay : baseDelay)
+
+    return () => clearTimeout(timeout)
+  }, [typingIndex, typingText, isDeleting])
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-slate-50">
       {/* Header */}
       <header className="border-b border-gray-200 bg-white/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -23,7 +62,7 @@ function Home() {
             <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
             </svg>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
               Weblens
             </h1>
           </div>
@@ -65,15 +104,21 @@ function Home() {
       {/* Hero Section */}
       <main className="max-w-7xl mx-auto px-6 py-24">
         <div className="text-center mb-16">
-          <h2 className="text-6xl font-bold text-gray-900 mb-6">
-            Web Evidence Studio for
-            <span className="block bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Research Teams
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+            Web evidence studio for
+            <span className="block mt-2 text-4xl sm:text-5xl md:text-6xl text-blue-700">
+              <span className="border-r-2 border-blue-600 pr-1 animate-pulse">
+                {typingText || '\u00A0'}
+              </span>
             </span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Collaborate in real-time, scrape web sources, cite evidence, and publish polished reports.
-            Built for journalists, researchers, and legal teams.
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-3">
+            Collaborate in real time, scrape web sources, cite evidence, and publish polished reports
+            your team can trust.
+          </p>
+          <p className="text-sm text-gray-500 max-w-xl mx-auto mb-8">
+            Unlike generic docs tools, Weblens is built around web evidence, scraping, and citations
+            from day one.
           </p>
           {!viewer && (
             <button
@@ -106,8 +151,8 @@ function Home() {
           </div>
 
           <div className="bg-white rounded-xl p-8 shadow-sm border border-gray-200">
-            <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-              <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-12 h-12 bg-sky-100 rounded-lg flex items-center justify-center mb-4">
+              <svg className="w-6 h-6 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             </div>
