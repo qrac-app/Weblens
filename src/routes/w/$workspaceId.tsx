@@ -20,6 +20,9 @@ function WorkspacePage() {
   const { data: members } = useSuspenseQuery(
     convexQuery(api.workspaces.listMembers, { workspaceId: workspaceId as any })
   )
+  const { data: credits } = useSuspenseQuery(
+    convexQuery(api.workspaces.creditsByWorkspace, { workspaceId: workspaceId as any })
+  )
   const createDoc = useMutation(api.docs.createDoc)
   const [creating, setCreating] = React.useState(false)
   const [showCreateModal, setShowCreateModal] = React.useState(false)
@@ -103,6 +106,11 @@ function WorkspacePage() {
           <div>
             <h2 className="text-3xl font-bold text-gray-900 mb-2">{workspace.name}</h2>
             <p className="text-gray-600">Documents and research briefs</p>
+            {credits && (
+              <p className="mt-1 text-xs text-gray-500">
+                Credits remaining: <span className="font-semibold text-gray-800">{credits.balance}</span>
+              </p>
+            )}
             {members && members.length > 0 && (
               <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500">
                 <span className="font-medium text-gray-700">Members:</span>

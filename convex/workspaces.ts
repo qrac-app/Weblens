@@ -102,6 +102,35 @@ export const listMembers = query({
   },
 });
 
+export const creditsByWorkspace = query({
+  args: { workspaceId: v.id("workspaces") },
+  handler: async (ctx, { workspaceId }) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+
+    const ws = await ctx.db.get(workspaceId);
+    if (!ws) return null;
+
+    if (ws.ownerId !== userId) {
+      const member = await ctx.db
+        .query("members")
+        .withIndex("by_workspace", (q) => q.eq("workspaceId", workspaceId))
+        .filter((q) => q.eq(q.field("userId"), userId))
+        .first();
+      if (!member) return null;
+    }
+
+    const credits = await ctx.db
+      .query("credits")
+      .withIndex("by_workspace", (q) => q.eq("workspaceId", workspaceId))
+      .first();
+
+    if (!credits) return { balance: 0 };
+
+    return { balance: credits.balance };
+  },
+});
+
 export const addMember = mutation({
   args: {
     workspaceId: v.id("workspaces"),

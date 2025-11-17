@@ -18,10 +18,23 @@ export const scrapeUrl = action({
   handler: async (ctx, { docId, url }) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("not authenticated");
-    await ensureDocMember(ctx, docId);
+    const doc = await ensureDocMember(ctx, docId);
 
     const apiKey = process.env.FIRECRAWL_API_KEY;
     if (!apiKey) throw new Error("FIRECRAWL_API_KEY not set in Convex env");
+
+    // Consume 1 scrape credit for this workspace via credits.consume
+    const consumeResult = await ctx.runMutation(api.credits.consume, {
+      workspaceId: doc.workspaceId,
+      amount: 1,
+    });
+
+    if (!consumeResult.ok) {
+      if (consumeResult.code === "insufficient") {
+        throw new Error("Insufficient credits to scrape this URL.");
+      }
+      throw new Error("No credits configured for this workspace.");
+    }
 
     const jobId = await ctx.runMutation(api.crawlJobs.createCrawlJob, {
       docId,

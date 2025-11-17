@@ -82,6 +82,22 @@ export const publishDoc = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("not authenticated");
     const doc = await ensureDocMember(ctx, docId, userId);
+
+    // Consume 1 publish credit for this workspace
+    const credits = await ctx.db
+      .query("credits")
+      .withIndex("by_workspace", (q) => q.eq("workspaceId", doc.workspaceId))
+      .first();
+
+    if (!credits || credits.balance < 1) {
+      throw new Error("Insufficient publish credits");
+    }
+
+    await ctx.db.patch(credits._id, {
+      balance: credits.balance - 1,
+      updatedAt: Date.now(),
+    });
+
     await ctx.db.patch(doc._id, {
       status: "published",
       publishedSlug: slug,
